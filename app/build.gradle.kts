@@ -5,9 +5,23 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// Set only by the release workflow. Local debug builds need no signing secrets.
+val releaseSigningEnabled = !System.getenv("KEYSTORE_FILE").isNullOrBlank()
+
 android {
     namespace = "com.real1editor.enough"
     compileSdk = 34
+
+    signingConfigs {
+        create("release") {
+            if (releaseSigningEnabled) {
+                storeFile = file(System.getenv("KEYSTORE_FILE")!!)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
 
     defaultConfig {
         applicationId = "com.real1editor.enough"
@@ -19,6 +33,9 @@ android {
 
     buildTypes {
         release {
+            if (releaseSigningEnabled) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

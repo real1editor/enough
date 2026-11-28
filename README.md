@@ -53,6 +53,12 @@ python -m http.server 4173 --directory web
 
 Then open <http://localhost:4173>. Deployment settings are in `vercel.json` and `web/README.md`.
 
+## Releases
+
+Pushing a `v*` tag (for example `v1.0.0`) runs `.github/workflows/release.yml`. It builds a signed APK, generates `app-release.sha256`, and publishes both on the GitHub Release page. The website download buttons point to `https://github.com/real1editor/enough/releases/latest`.
+
+Required repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD`. Local debug builds do not need them.
+
 ## Architecture
 
 | Layer | Main files |
