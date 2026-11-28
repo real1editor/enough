@@ -4,6 +4,8 @@ An Android app that stops short-form-video "time blindness" by tracking per-app 
 
 Package: `com.real1editor.enough` · Kotlin + Jetpack Compose · minSdk 26 / targetSdk 34
 
+**Live website:** <https://enough-delta-wine.vercel.app/> · **Download:** <https://github.com/real1editor/enough/releases/latest>
+
 ## Features
 
 - **App picker** — search every installed launchable app and set a daily budget in minutes or hours.
@@ -45,17 +47,27 @@ Unit tests cover the budget evaluator, cooldown policy, elapsed-time formatting 
 
 ## Website
 
-A free, Vercel-ready static landing page lives in `web/`. Preview it locally with:
+The free public landing page is deployed on Vercel Hobby at <https://enough-delta-wine.vercel.app/>. It is built from the `web/` directory with no build command; settings are in `vercel.json` and `web/README.md`.
+
+Preview the same files locally with:
 
 ```powershell
 python -m http.server 4173 --directory web
 ```
 
-Then open <http://localhost:4173>. Deployment settings are in `vercel.json` and `web/README.md`.
+Then open <http://localhost:4173>.
 
 ## Releases
 
 Pushing a `v*` tag (for example `v1.0.0`) runs `.github/workflows/release.yml`. It builds a signed APK, generates `app-release.sha256`, and publishes both on the GitHub Release page. The website download buttons point to `https://github.com/real1editor/enough/releases/latest`.
+
+The current public release is [`v1.0.0`](https://github.com/real1editor/enough/releases/tag/v1.0.0), with `app-release.apk` and `app-release.sha256`. Its verified SHA-256 is:
+
+```text
+b38647a52a73fa07b72f29430e968a060748bb921046ba69ebe8508486c8ab04
+```
+
+`apksigner verify` confirms the APK is signed with APK Signature Scheme v2. Signer certificate SHA-256 digest: `1438857f3bb5f2ae5d7b05823be8090d8e9d188fa858a15bed48424c9b664991`.
 
 Required repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD`. Local debug builds do not need them.
 
