@@ -8,7 +8,10 @@
     <string name="home_test_blocker_caption">Slice 1 verification trigger</string>
 
     <string name="blocker_title">That\'s Enough.</string>
-    <string name="blocker_message">Your planned %1$d minutes on %2$s are up.</string>
+    <plurals name="blocker_message">
+        <item quantity="one">Your planned %1$d minute on %2$s is up.</item>
+        <item quantity="other">Your planned %1$d minutes on %2$s are up.</item>
+    </plurals>
     <string name="blocker_message_unknown">Your planned time is up.</string>
     <string name="blocker_time_spent">Time spent today</string>
     <string name="blocker_exit_home">Exit to Home</string>
@@ -27,7 +30,10 @@
     <string name="notification_warning_title">Heads up: %1$s</string>
     <string name="notification_warning_text">You have about %1$d min of planned time left today.</string>
     <string name="notification_limit_title">That\'s Enough for today</string>
-    <string name="notification_limit_text">You\'ve had enough %1$s for today (%2$d minutes). Time to wrap up.</string>
+    <plurals name="notification_limit_text">
+        <item quantity="one">You\'ve had enough %1$s for today (%2$d minute). Time to wrap up.</item>
+        <item quantity="other">You\'ve had enough %1$s for today (%2$d minutes). Time to wrap up.</item>
+    </plurals>
 
     <string name="home_monitoring_on">Monitoring on</string>
     <string name="home_monitoring_off">Paused</string>
@@ -43,6 +49,11 @@
 
     <string name="picker_search">Search apps</string>
 
+    <string name="budget_minutes">Minutes per day</string>
+    <string name="budget_hours">Hours per day</string>
+    <string name="budget_unit_minutes">min</string>
+    <string name="budget_unit_hours">h</string>
+
     <string name="card_remove">Remove</string>
     <string name="card_usage">%1$s of %2$d min used today</string>
     <string name="card_kickout">Kick-Out Mode</string>
@@ -51,6 +62,9 @@
     <string name="card_hide_budget">Hide budget</string>
 
     <string name="cooldown_title">Cooldown active</string>
-    <string name="cooldown_message">Wait %1$d seconds before turning Kick-Out Mode off.</string>
+    <plurals name="cooldown_message">
+        <item quantity="one">Wait %1$d second before turning Kick-Out Mode off.</item>
+        <item quantity="other">Wait %1$d seconds before turning Kick-Out Mode off.</item>
+    </plurals>
     <string name="cooldown_ok">Got it</string>
 </resources>

@@ -13,4 +13,7 @@ data class TrackedAppEntity(
     val warnAtPercent: Int = 80,
     val lastResetDate: String = "",
     val cooldownUnlockTimestamp: Long = 0L,
+    val warningShown: Boolean = false,
+    val limitNotified: Boolean = false,
+    val locked: Boolean = false,
 )

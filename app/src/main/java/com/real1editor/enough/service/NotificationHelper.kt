@@ -63,6 +63,10 @@ class NotificationHelper(private val context: Context) {
             .build()
     }
 
+    fun postMonitoring(rule: TrackedAppRule?, elapsedSeconds: Long) {
+        notify(MONITORING_ID, monitoringNotification(rule, elapsedSeconds))
+    }
+
     fun postWarning(rule: TrackedAppRule, elapsedSeconds: Long) {
         val remainingMinutes = ((rule.limitSeconds - elapsedSeconds) / 60).coerceAtLeast(0)
         val notification = baseBuilder(CHANNEL_WARNINGS)
@@ -83,8 +87,9 @@ class NotificationHelper(private val context: Context) {
         val notification = baseBuilder(CHANNEL_LIMITS)
             .setContentTitle(context.getString(R.string.notification_limit_title))
             .setContentText(
-                context.getString(
-                    R.string.notification_limit_text,
+                context.resources.getQuantityString(
+                    R.plurals.notification_limit_text,
+                    rule.dailyLimitMinutes,
                     rule.appName,
                     rule.dailyLimitMinutes,
                 ),

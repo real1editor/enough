@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!--
+      Dependency upgrades are intentionally handled by Dependabot in
+      .github/dependabot.yml. Pinning a compatible, locally verifiable set keeps
+      builds reproducible, so lint should not nag on every pinned version.
+    -->
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
+
+    <!--
+      AAPT2 only treats <adaptive-icon> as a valid mipmap resource when the
+      folder carries the v26 qualifier, even though minSdk is 26. Keep the
+      adaptive icon and suppress only that folder's false-positive warning.
+    -->
+    <issue id="ObsoleteSdkInt">
+        <ignore path="src/main/res/mipmap-anydpi-v26" />
+        <ignore path="app/src/main/res/mipmap-anydpi-v26" />
+    </issue>
+</lint>

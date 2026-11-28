@@ -27,7 +27,8 @@ interface TrackedAppDao {
     suspend fun addElapsed(packageName: String, seconds: Long)
 
     @Query(
-        "UPDATE tracked_apps SET elapsedSecondsToday = 0, lastResetDate = :today " +
+        "UPDATE tracked_apps SET elapsedSecondsToday = 0, lastResetDate = :today, " +
+            "warningShown = 0, limitNotified = 0, locked = 0 " +
             "WHERE lastResetDate != :today",
     )
     suspend fun resetIfNeeded(today: String)
@@ -37,4 +38,31 @@ interface TrackedAppDao {
             "WHERE packageName = :packageName",
     )
     suspend fun setCooldown(packageName: String, unlockAtMillis: Long)
+
+    @Query(
+        "UPDATE tracked_apps SET kickOutEnabled = :enabled, " +
+            "cooldownUnlockTimestamp = :unlockAtMillis, " +
+            "locked = CASE WHEN :enabled THEN locked ELSE 0 END " +
+            "WHERE packageName = :packageName",
+    )
+    suspend fun setKickOut(packageName: String, enabled: Boolean, unlockAtMillis: Long)
+
+    @Query(
+        "UPDATE tracked_apps SET warningShown = :shown WHERE packageName = :packageName",
+    )
+    suspend fun setWarningShown(packageName: String, shown: Boolean)
+
+    @Query(
+        "UPDATE tracked_apps SET limitNotified = :notified WHERE packageName = :packageName",
+    )
+    suspend fun setLimitNotified(packageName: String, notified: Boolean)
+
+    @Query("UPDATE tracked_apps SET locked = :locked WHERE packageName = :packageName")
+    suspend fun setLocked(packageName: String, locked: Boolean)
+
+    @Query(
+        "UPDATE tracked_apps SET warningShown = 0, limitNotified = 0, locked = 0 " +
+            "WHERE packageName = :packageName",
+    )
+    suspend fun clearAlerts(packageName: String)
 }

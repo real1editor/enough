@@ -1,6 +1,5 @@
 package com.real1editor.enough.ui.dashboard
 
-import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -50,7 +49,8 @@ fun HomeScreen(
     onLimitChange: (String, Int) -> Unit,
     onToggleKickOut: (TrackedAppRule, Boolean) -> Long,
     onMonitoringChange: (Boolean) -> Unit,
-    onOpenSettings: (Intent) -> Unit,
+    onOpenUsageAccess: () -> Unit,
+    onOpenOverlay: () -> Unit,
     onRequestNotifications: () -> Unit,
     onTestBlocker: () -> Unit,
 ) {
@@ -67,12 +67,18 @@ fun HomeScreen(
         Spacer(modifier = Modifier.height(20.dp))
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = stringResource(R.string.home_title),
-                style = MaterialTheme.typography.displaySmall,
-                color = OnBackground,
-                modifier = Modifier.weight(1f),
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.home_title),
+                    style = MaterialTheme.typography.displaySmall,
+                    color = OnBackground,
+                )
+                Text(
+                    text = stringResource(R.string.home_subtitle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Muted,
+                )
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = if (state.monitoringEnabled) {
@@ -93,7 +99,8 @@ fun HomeScreen(
         Spacer(modifier = Modifier.height(16.dp))
         PermissionOnboardingCard(
             state = state.permissions,
-            onOpenSettings = onOpenSettings,
+            onOpenUsageAccess = onOpenUsageAccess,
+            onOpenOverlay = onOpenOverlay,
             onRequestNotifications = onRequestNotifications,
         )
         Spacer(modifier = Modifier.height(16.dp))

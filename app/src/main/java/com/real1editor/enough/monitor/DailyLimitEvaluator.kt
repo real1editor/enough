@@ -12,10 +12,7 @@ object DailyLimitEvaluator {
 
     fun evaluate(rule: TrackedAppRule, elapsedSeconds: Long): LimitOutcome {
         if (elapsedSeconds >= rule.limitSeconds) return LimitOutcome.LIMIT_REACHED
-
-        val warnPercent = rule.warnAtPercent.coerceIn(1, 99)
-        val warnAt = rule.limitSeconds * warnPercent / 100
-        return if (warnPercent > 0 && elapsedSeconds >= warnAt) {
+        return if (elapsedSeconds >= rule.warningThresholdSeconds) {
             LimitOutcome.WARNING
         } else {
             LimitOutcome.NONE

@@ -1,6 +1,5 @@
 package com.real1editor.enough.ui.onboarding
 
-import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.real1editor.enough.R
@@ -27,10 +25,10 @@ import com.real1editor.enough.ui.theme.Warning
 @Composable
 fun PermissionOnboardingCard(
     state: PermissionState,
-    onOpenSettings: (Intent) -> Unit,
+    onOpenUsageAccess: () -> Unit,
+    onOpenOverlay: () -> Unit,
     onRequestNotifications: () -> Unit,
 ) {
-    val context = LocalContext.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -58,19 +56,12 @@ fun PermissionOnboardingCard(
         PermissionRow(
             label = stringResource(R.string.permission_usage_access),
             granted = state.usageAccess,
-            onClick = { onOpenSettings(Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS)) },
+            onClick = onOpenUsageAccess,
         )
         PermissionRow(
             label = stringResource(R.string.permission_overlay),
             granted = state.overlay,
-            onClick = {
-                onOpenSettings(
-                    Intent(
-                        android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                        android.net.Uri.parse("package:${context.packageName}"),
-                    ),
-                )
-            },
+            onClick = onOpenOverlay,
         )
         PermissionRow(
             label = stringResource(R.string.permission_notifications),

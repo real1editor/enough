@@ -26,6 +26,23 @@ class RoomTrackedAppRepository(private val dao: TrackedAppDao) : TrackedAppRepos
     override suspend fun setCooldown(packageName: String, unlockAtMillis: Long) =
         dao.setCooldown(packageName, unlockAtMillis)
 
+    override suspend fun setKickOut(
+        packageName: String,
+        enabled: Boolean,
+        unlockAtMillis: Long,
+    ) = dao.setKickOut(packageName, enabled, unlockAtMillis)
+
+    override suspend fun setWarningShown(packageName: String, shown: Boolean) =
+        dao.setWarningShown(packageName, shown)
+
+    override suspend fun setLimitNotified(packageName: String, notified: Boolean) =
+        dao.setLimitNotified(packageName, notified)
+
+    override suspend fun setLocked(packageName: String, locked: Boolean) =
+        dao.setLocked(packageName, locked)
+
+    override suspend fun clearAlerts(packageName: String) = dao.clearAlerts(packageName)
+
     private fun TrackedAppEntity.toModel() = TrackedAppRule(
         packageName = packageName,
         appName = appName,
@@ -35,6 +52,9 @@ class RoomTrackedAppRepository(private val dao: TrackedAppDao) : TrackedAppRepos
         warnAtPercent = warnAtPercent,
         lastResetDate = lastResetDate,
         cooldownUnlockTimestamp = cooldownUnlockTimestamp,
+        warningShown = warningShown,
+        limitNotified = limitNotified,
+        locked = locked,
     )
 
     private fun TrackedAppRule.toEntity() = TrackedAppEntity(
@@ -46,5 +66,8 @@ class RoomTrackedAppRepository(private val dao: TrackedAppDao) : TrackedAppRepos
         warnAtPercent = warnAtPercent,
         lastResetDate = lastResetDate,
         cooldownUnlockTimestamp = cooldownUnlockTimestamp,
+        warningShown = warningShown,
+        limitNotified = limitNotified,
+        locked = locked,
     )
 }

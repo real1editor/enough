@@ -87,8 +87,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun removeApp(packageName: String) = viewModelScope.launch {
+        // Deleting the rule also removes its persisted lock/alerts.
         container.repository.delete(packageName)
-        container.blockerCoordinator.unlock(packageName)
     }
 
     fun setLimit(packageName: String, minutes: Int) = viewModelScope.launch {
@@ -99,27 +99,28 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * Applies a Kick-Out toggle. Turning it OFF while active starts the friction
-     * cooldown; returns the remaining seconds (0 means the change was applied).
+     * Applies a Kick-Out toggle. Enabling starts the friction cooldown so it
+     * cannot be immediately disabled mid-binge; disabling during that window is
+     * rejected. Returns remaining seconds (0 means the change was applied).
      */
     fun toggleKickOut(rule: TrackedAppRule, enable: Boolean): Long {
-        if (!enable) {
-            val remaining = container.blockerCoordinator.remainingCooldownSeconds(rule)
-            if (remaining > 0) return remaining
+        if (!enable && !container.blockerCoordinator.canToggleKickOut(rule)) {
+            return container.blockerCoordinator.remainingCooldownSeconds(rule)
         }
 
         viewModelScope.launch {
-            // Start the friction window when Kick-Out is switched ON so it
-            // cannot be immediately switched off again mid-binge.
+            // Re-read before writing so a stale UI snapshot cannot clobber usage
+            // or alert state written by the monitoring service in the meantime.
+            val current = container.repository.getRule(rule.packageName) ?: return@launch
+            if (!enable && !container.blockerCoordinator.canToggleKickOut(current)) {
+                return@launch
+            }
             val unlockAt = if (enable) {
                 System.currentTimeMillis() + uiState.value.cooldownSeconds * 1_000L
             } else {
                 0L
             }
-            container.repository.upsert(
-                rule.copy(kickOutEnabled = enable, cooldownUnlockTimestamp = unlockAt),
-            )
-            if (!enable) container.blockerCoordinator.unlock(rule.packageName)
+            container.repository.setKickOut(rule.packageName, enable, unlockAt)
         }
         return 0L
     }

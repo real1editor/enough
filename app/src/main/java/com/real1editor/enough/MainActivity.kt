@@ -44,7 +44,12 @@ class MainActivity : ComponentActivity() {
                     },
                     onToggleKickOut = viewModel::toggleKickOut,
                     onMonitoringChange = { enabled -> viewModel.setMonitoring(enabled) },
-                    onOpenSettings = { startActivity(it) },
+                    onOpenUsageAccess = {
+                        startActivity(container.permissionManager.usageAccessIntent())
+                    },
+                    onOpenOverlay = {
+                        startActivity(container.permissionManager.overlayIntent())
+                    },
                     onRequestNotifications = { requestNotificationPermission() },
                     onTestBlocker = { launchTestBlocker() },
                 )

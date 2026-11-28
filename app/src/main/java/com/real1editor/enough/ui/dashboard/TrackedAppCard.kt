@@ -16,13 +16,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.real1editor.enough.R
@@ -43,14 +43,16 @@ fun TrackedAppCard(
     onToggleKickOut: (Boolean) -> Long,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
-    var blockedCooldownSeconds by remember { mutableLongStateOf(0L) }
+    var blockedAttempt by remember { mutableStateOf(false) }
 
-    val ruleCooldownSeconds = if (rule.kickOutEnabled) {
+    val cooldownSeconds = if (rule.kickOutEnabled) {
         ((rule.cooldownUnlockTimestamp - nowMillis) / 1_000L).coerceAtLeast(0L)
     } else {
         0L
     }
-    val cooldownSeconds = maxOf(blockedCooldownSeconds, ruleCooldownSeconds)
+    // Only surface the dialog when the user actually tried to disable Kick-Out
+    // too early; merely having an active cooldown should not block the UI.
+    val showCooldownDialog = blockedAttempt && cooldownSeconds > 0L
 
     val elapsed = rule.elapsedSecondsToday
     val progress = if (rule.limitSeconds > 0) {
@@ -112,8 +114,7 @@ fun TrackedAppCard(
             Switch(
                 checked = rule.kickOutEnabled,
                 onCheckedChange = { enable ->
-                    val remaining = onToggleKickOut(enable)
-                    if (remaining > 0) blockedCooldownSeconds = remaining
+                    blockedAttempt = onToggleKickOut(enable) > 0L
                 },
             )
         }
@@ -134,20 +135,21 @@ fun TrackedAppCard(
         }
     }
 
-    if (cooldownSeconds > 0) {
+    if (showCooldownDialog) {
         AlertDialog(
-            onDismissRequest = { blockedCooldownSeconds = 0L },
+            onDismissRequest = { blockedAttempt = false },
             title = { Text(stringResource(R.string.cooldown_title)) },
             text = {
                 Text(
-                    stringResource(
-                        R.string.cooldown_message,
+                    pluralStringResource(
+                        R.plurals.cooldown_message,
+                        count = cooldownSeconds.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
                         cooldownSeconds,
                     ),
                 )
             },
             confirmButton = {
-                TextButton(onClick = { blockedCooldownSeconds = 0L }) {
+                TextButton(onClick = { blockedAttempt = false }) {
                     Text(stringResource(R.string.cooldown_ok))
                 }
             },

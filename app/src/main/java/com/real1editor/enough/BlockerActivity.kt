@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -131,7 +132,12 @@ private fun BlockerScreen(
             )
 
             val message = if (appName.isNotBlank() && limitMinutes > 0) {
-                stringResource(R.string.blocker_message, limitMinutes, appName)
+                pluralStringResource(
+                    R.plurals.blocker_message,
+                    count = limitMinutes,
+                    limitMinutes,
+                    appName,
+                )
             } else {
                 stringResource(R.string.blocker_message_unknown)
             }

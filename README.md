@@ -28,12 +28,20 @@ Without overlay permission, the app still notifies when a budget is reached; Kic
 
 ```powershell
 .\gradlew.bat compileDebugKotlin   # required verification command
+.\gradlew.bat testDebugUnitTest    # JVM unit tests
+.\gradlew.bat lintDebug            # Android lint
 .\gradlew.bat assembleDebug        # produces app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The repository includes a local toolchain under `.toolchain/` (JDK 17 + Gradle 8.7) so the build works even when public mirrors are unreachable. The standard Gradle wrapper scripts fall back to `gradle/wrapper/gradle-wrapper.properties` when that directory is absent. `local.properties` points at the Android SDK.
+All dependency versions live in `gradle/libs.versions.toml`. The repository includes a local toolchain under `.toolchain/` (JDK 17 + Gradle 8.7) so the build works even when public mirrors are unreachable; the wrapper falls back to `gradle/wrapper/gradle-wrapper.properties` when that directory is absent. `local.properties` points at the Android SDK.
 
 Debug builds include a **Test blocker screen** button on the dashboard for verifying Slice 1 behaviour. It is compiled out of release builds.
+
+## Quality checks
+
+GitHub Actions (`.github/workflows/ci.yml`) runs compile, unit tests, lint and debug packaging on every push and pull request, then uploads the debug APK as an artifact. Dependabot checks Gradle and Actions versions weekly.
+
+Unit tests cover the budget evaluator, cooldown policy, elapsed-time formatting and repository state transitions (25 tests). Alert and lock state is persisted in Room, so tests use `InMemoryTrackedAppRepository`, which mirrors the same contract without an emulator. Android lint currently reports no issues.
 
 ## Architecture
 
@@ -50,7 +58,7 @@ Dependencies are provided manually through `AppContainer`; there is no DI framew
 ## Known limitations
 
 - Android exposes no public API to force-stop a third-party app. Kick-Out works by covering the target app with an activity, not by killing its process. True force-stop would require Shizuku, root, device-owner privileges, or an accessibility service.
-- The "app is locked" set is kept in memory by the foreground service. If the service process is killed entirely, the in-memory lock is lost; the daily usage total itself is persisted.
 - Usage-event polling is approximate (1 s granularity) and depends on the device granting usage access and allowing background execution of the foreground service.
+- Daily usage, lock state and notification de-duplication flags are persisted in Room, but a forced stop of the app can still delay re-arming the blocker until the service is restarted.
 
 Prior-art research and feasibility notes are in `RESEARCH.md`.
