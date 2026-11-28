@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy — Enough</title>
+  <meta name="description" content="How Enough handles data: locally, privately, and without accounts or tracking." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%237B61FF'/><text x='50' y='69' font-size='58' font-family='Arial' font-weight='700' text-anchor='middle' fill='%23fff'>E</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/" aria-label="Enough home">
+        <span class="brand-mark">E</span>
+        <span>Enough.</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="/#how">How it works</a>
+        <a href="/#features">Features</a>
+        <a href="/#permissions">Permissions</a>
+        <a href="/#faq">FAQ</a>
+        <a href="privacy.html">Privacy</a>
+        <a class="nav-cta" href="https://github.com/real1editor/enough/releases">Get the app</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="legal-page">
+    <div class="container legal">
+      <p class="section-kicker">Plain language</p>
+      <h1>Privacy Policy</h1>
+      <p class="legal-updated">Last updated: 28 November 2026</p>
+
+      <p class="legal-intro">
+        Enough is built around one idea: your screen-time plan is your business, not a dataset.
+        This page explains what the app does and does not do with information on your device.
+      </p>
+
+      <section>
+        <h2>What Enough stores</h2>
+        <p>
+          Enough stores app budgets, elapsed daily usage, warning and notification flags,
+          cooldown timestamps, and your monitoring preference. This data is kept locally in
+          Android Room and Preferences storage on your device.
+        </p>
+      </section>
+
+      <section>
+        <h2>What Enough does not do</h2>
+        <ul>
+          <li>No account, sign-in, or user profile.</li>
+          <li>No analytics, advertising, or tracking SDKs.</li>
+          <li>No upload of usage history or app names to any server.</li>
+          <li>No sale, sharing, or monetization of your data.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Permissions</h2>
+        <p>
+          <strong>Usage access</strong> lets Enough detect the foreground app and count active seconds.
+          <strong>Notifications</strong> deliver your heads-up and limit alerts.
+          <strong>Display over other apps</strong> is only used when Kick-Out Mode is enabled, so the
+          blocker can appear above the tracked app. You can refuse or revoke any of these permissions.
+        </p>
+      </section>
+
+      <section>
+        <h2>Kick-Out Mode</h2>
+        <p>
+          Kick-Out is off by default. When enabled, Enough shows a full-screen activity over the
+          tracked app when its budget is reached. It does not force-stop other apps and does not
+          read their content.
+        </p>
+      </section>
+
+      <section>
+        <h2>Removing your data</h2>
+        <p>
+          Uninstalling Enough removes its local app data. You can also remove any tracked app from
+          the dashboard before uninstalling.
+        </p>
+      </section>
+
+      <section>
+        <h2>Questions</h2>
+        <p>
+          Open an issue in the <a href="https://github.com/real1editor/enough">GitHub repository</a>
+          if something is unclear.
+        </p>
+      </section>
+
+      <a class="button secondary" href="/">Back to home</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="brand footer-brand" href="/"><span class="brand-mark">E</span><span>Enough.</span></a>
+        <p>Know when to stop. Feel good about it.</p>
+      </div>
+      <nav aria-label="Footer navigation">
+        <a href="/#how">How it works</a>
+        <a href="/#features">Features</a>
+        <a href="/#permissions">Permissions</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://github.com/real1editor/enough">GitHub</a>
+        <a href="https://github.com/real1editor/enough/releases">Releases</a>
+      </nav>
+    </div>
+    <div class="container footer-bottom">
+      <span>© <span id="year">2026</span> Enough.</span>
+      <span>Built with care, not engagement metrics.</span>
+    </div>
+  </footer>
+</body>
+</html>

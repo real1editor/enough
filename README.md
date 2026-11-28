@@ -43,6 +43,16 @@ GitHub Actions (`.github/workflows/ci.yml`) runs compile, unit tests, lint and d
 
 Unit tests cover the budget evaluator, cooldown policy, elapsed-time formatting and repository state transitions (25 tests). Alert and lock state is persisted in Room, so tests use `InMemoryTrackedAppRepository`, which mirrors the same contract without an emulator. Android lint currently reports no issues.
 
+## Website
+
+A free, Vercel-ready static landing page lives in `web/`. Preview it locally with:
+
+```powershell
+python -m http.server 4173 --directory web
+```
+
+Then open <http://localhost:4173>. Deployment settings are in `vercel.json` and `web/README.md`.
+
 ## Architecture
 
 | Layer | Main files |
