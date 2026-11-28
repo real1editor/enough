@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Enough</string>
+
+    <string name="home_title">Enough.</string>
+    <string name="home_subtitle">Know when to stop. Feel good about it.</string>
+    <string name="home_test_blocker">Test blocker screen</string>
+    <string name="home_test_blocker_caption">Slice 1 verification trigger</string>
+
+    <string name="blocker_title">That\'s Enough.</string>
+    <string name="blocker_message">Your planned %1$d minutes on %2$s are up.</string>
+    <string name="blocker_message_unknown">Your planned time is up.</string>
+    <string name="blocker_time_spent">Time spent today</string>
+    <string name="blocker_exit_home">Exit to Home</string>
+    <string name="blocker_footer">You made a plan. We helped you keep it.</string>
+
+    <string name="channel_monitoring">Active monitoring</string>
+    <string name="channel_monitoring_desc">Quiet status notification while Enough watches your usage.</string>
+    <string name="channel_warnings">Time warnings</string>
+    <string name="channel_warnings_desc">Heads-up reminders before your budget runs out.</string>
+    <string name="channel_limits">Budget reached</string>
+    <string name="channel_limits_desc">High-priority alerts when your planned time is up.</string>
+
+    <string name="notification_monitoring_title">Enough is watching</string>
+    <string name="notification_monitoring_idle">No tracked app in the foreground.</string>
+    <string name="notification_monitoring_active">%1$s · %2$s of %3$d min used today</string>
+    <string name="notification_warning_title">Heads up: %1$s</string>
+    <string name="notification_warning_text">You have about %1$d min of planned time left today.</string>
+    <string name="notification_limit_title">That\'s Enough for today</string>
+    <string name="notification_limit_text">You\'ve had enough %1$s for today (%2$d minutes). Time to wrap up.</string>
+
+    <string name="home_monitoring_on">Monitoring on</string>
+    <string name="home_monitoring_off">Paused</string>
+    <string name="home_add_app">Add an app to track</string>
+    <string name="home_empty">No apps tracked yet. Add one to set a daily budget.</string>
+
+    <string name="permission_title">Give Enough the permissions it needs</string>
+    <string name="permission_ready">Permissions ready — Enough is on guard</string>
+    <string name="permission_usage_access">Usage access</string>
+    <string name="permission_overlay">Display over other apps</string>
+    <string name="permission_notifications">Notifications</string>
+    <string name="permission_grant">Grant</string>
+
+    <string name="picker_search">Search apps</string>
+
+    <string name="card_remove">Remove</string>
+    <string name="card_usage">%1$s of %2$d min used today</string>
+    <string name="card_kickout">Kick-Out Mode</string>
+    <string name="card_cooldown">Unlocks in %1$d s</string>
+    <string name="card_edit_budget">Edit budget</string>
+    <string name="card_hide_budget">Hide budget</string>
+
+    <string name="cooldown_title">Cooldown active</string>
+    <string name="cooldown_message">Wait %1$d seconds before turning Kick-Out Mode off.</string>
+    <string name="cooldown_ok">Got it</string>
+</resources>
