@@ -11,6 +11,7 @@ val releaseSigningEnabled = !System.getenv("KEYSTORE_FILE").isNullOrBlank()
 android {
     namespace = "com.real1editor.enough"
     compileSdk = 34
+    buildToolsVersion = "34.0.0"
 
     signingConfigs {
         create("release") {

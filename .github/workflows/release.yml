@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
       KEYSTORE_FILE: ${{ github.workspace }}/release.jks
       KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
       KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -30,7 +32,36 @@ jobs:
           java-version: "17"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          set -eu
+
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKMANAGER" || {
+            echo "sdkmanager not found at $SDKMANAGER"
+            exit 1
+          }
+
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+
+          if [ ! -w "$ANDROID_HOME" ]; then
+            sudo chown -R "$(id -un):$(id -gn)" "$ANDROID_HOME"
+          fi
+
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses > /dev/null
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install \
+            "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0"
+
+          test -d "$ANDROID_HOME/platforms/android-34" || {
+            echo "Android 34 platform is missing"
+            exit 1
+          }
+          test -d "$ANDROID_HOME/build-tools/34.0.0" || {
+            echo "Build tools 34.0.0 are missing"
+            exit 1
+          }
 
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
