@@ -27,17 +27,26 @@ class NotificationHelper(private val context: Context) {
                 CHANNEL_MONITORING,
                 context.getString(R.string.channel_monitoring),
                 NotificationManager.IMPORTANCE_LOW,
-            ).apply { description = context.getString(R.string.channel_monitoring_desc) },
+            ).apply {
+                description = context.getString(R.string.channel_monitoring_desc)
+                lockscreenVisibility = Notification.VISIBILITY_PRIVATE
+            },
             NotificationChannel(
                 CHANNEL_WARNINGS,
                 context.getString(R.string.channel_warnings),
                 NotificationManager.IMPORTANCE_HIGH,
-            ).apply { description = context.getString(R.string.channel_warnings_desc) },
+            ).apply {
+                description = context.getString(R.string.channel_warnings_desc)
+                lockscreenVisibility = Notification.VISIBILITY_PRIVATE
+            },
             NotificationChannel(
                 CHANNEL_LIMITS,
                 context.getString(R.string.channel_limits),
                 NotificationManager.IMPORTANCE_HIGH,
-            ).apply { description = context.getString(R.string.channel_limits_desc) },
+            ).apply {
+                description = context.getString(R.string.channel_limits_desc)
+                lockscreenVisibility = Notification.VISIBILITY_PRIVATE
+            },
         )
         manager.createNotificationChannels(channels)
     }

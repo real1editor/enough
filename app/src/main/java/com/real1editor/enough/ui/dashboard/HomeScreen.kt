@@ -11,14 +11,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,18 +27,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.real1editor.enough.BuildConfig
 import com.real1editor.enough.R
 import com.real1editor.enough.data.model.LaunchableApp
+import com.real1editor.enough.data.model.PermissionState
 import com.real1editor.enough.data.model.TrackedAppRule
+import com.real1editor.enough.ui.components.EnoughCard
+import com.real1editor.enough.ui.components.EnoughPrimaryButton
+import com.real1editor.enough.ui.components.GlyphAvatar
+import com.real1editor.enough.ui.components.SectionHeading
+import com.real1editor.enough.ui.components.StatusTone
+import com.real1editor.enough.ui.components.statusColor
 import com.real1editor.enough.ui.onboarding.PermissionOnboardingCard
 import com.real1editor.enough.ui.picker.AppPickerSheet
-import com.real1editor.enough.ui.theme.Accent
 import com.real1editor.enough.ui.theme.Background
+import com.real1editor.enough.ui.theme.EnoughTheme
 import com.real1editor.enough.ui.theme.Muted
 import com.real1editor.enough.ui.theme.OnBackground
-import com.real1editor.enough.ui.theme.Success
+import com.real1editor.enough.ui.theme.SurfaceElevated
 
 @Composable
 fun HomeScreen(
@@ -64,13 +72,13 @@ fun HomeScreen(
             .navigationBarsPadding()
             .padding(horizontal = 20.dp),
     ) {
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.home_title),
-                    style = MaterialTheme.typography.displaySmall,
+                    style = MaterialTheme.typography.displayLarge,
                     color = OnBackground,
                 )
                 Text(
@@ -79,65 +87,64 @@ fun HomeScreen(
                     color = Muted,
                 )
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+
+            Spacer(modifier = Modifier.width(16.dp))
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 Text(
-                    text = if (state.monitoringEnabled) {
-                        stringResource(R.string.home_monitoring_on)
+                    text = stringResource(
+                        if (state.monitoringEnabled) R.string.home_monitoring_on
+                        else R.string.home_monitoring_off,
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (state.monitoringEnabled) {
+                        statusColor(StatusTone.Active)
                     } else {
-                        stringResource(R.string.home_monitoring_off)
+                        Muted
                     },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (state.monitoringEnabled) Success else Muted,
                 )
                 Switch(
                     checked = state.monitoringEnabled,
                     onCheckedChange = onMonitoringChange,
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = OnBackground,
+                        checkedTrackColor = statusColor(StatusTone.Active),
+                        uncheckedThumbColor = Muted,
+                        uncheckedTrackColor = SurfaceElevated,
+                    ),
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(24.dp))
         PermissionOnboardingCard(
             state = state.permissions,
             onOpenUsageAccess = onOpenUsageAccess,
             onOpenOverlay = onOpenOverlay,
             onRequestNotifications = onRequestNotifications,
         )
-        Spacer(modifier = Modifier.height(16.dp))
 
-        Button(
+        Spacer(modifier = Modifier.height(24.dp))
+        SectionHeading(
+            title = stringResource(R.string.home_tracked_apps),
+            subtitle = stringResource(R.string.home_add_app_subtitle),
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+        EnoughPrimaryButton(
+            text = stringResource(R.string.home_add_app),
+            glyph = "＋",
             onClick = { showPicker = true },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(54.dp),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Accent,
-                contentColor = OnBackground,
-            ),
-        ) {
-            Text(stringResource(R.string.home_add_app))
-        }
+        )
 
-        // Slice 1 verification hook: only present in debug builds so the
-        // release app never exposes a manual way to trigger the blocker.
+        // Debug-only verification hook. Never compiled into the release UI.
         if (BuildConfig.DEBUG) {
-            TextButton(
-                onClick = onTestBlocker,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(R.string.home_test_blocker))
-                    Text(
-                        text = stringResource(R.string.home_test_blocker_caption),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Muted,
-                    )
-                }
-            }
+            DebugBlockerTrigger(onClick = onTestBlocker)
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -145,12 +152,19 @@ fun HomeScreen(
         ) {
             if (state.rules.isEmpty()) {
                 item {
-                    Text(
-                        text = stringResource(R.string.home_empty),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = Muted,
-                        modifier = Modifier.padding(vertical = 32.dp),
-                    )
+                    EnoughCard(contentPadding = 24.dp) {
+                        GlyphAvatar(glyph = "✦", tone = StatusTone.Accent, size = 52.dp)
+                        Text(
+                            text = stringResource(R.string.home_empty_title),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = OnBackground,
+                        )
+                        Text(
+                            text = stringResource(R.string.home_empty_body),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Muted,
+                        )
+                    }
                 }
             }
             items(state.rules, key = { it.packageName }) { rule ->
@@ -174,6 +188,49 @@ fun HomeScreen(
                 onAddApp(app)
                 showPicker = false
             },
+        )
+    }
+}
+
+@Composable
+private fun DebugBlockerTrigger(onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp),
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.home_test_blocker))
+            Text(
+                text = stringResource(R.string.home_test_blocker_caption),
+                style = MaterialTheme.typography.bodySmall,
+                color = Muted,
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun HomeScreenPreview() {
+    EnoughTheme {
+        HomeScreen(
+            state = HomeUiState(
+                rules = emptyList(),
+                permissions = PermissionState(),
+                monitoringEnabled = true,
+            ),
+            apps = emptyList(),
+            onAddApp = {},
+            onRemoveApp = {},
+            onLimitChange = { _, _ -> },
+            onToggleKickOut = { _, _ -> 0L },
+            onMonitoringChange = {},
+            onOpenUsageAccess = {},
+            onOpenOverlay = {},
+            onRequestNotifications = {},
+            onTestBlocker = {},
         )
     }
 }

@@ -2,13 +2,18 @@ package com.real1editor.enough.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,11 +22,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.input.KeyboardType
 import com.real1editor.enough.R
+import com.real1editor.enough.ui.theme.AccentSoft
+import com.real1editor.enough.ui.theme.AccentStrong
+import com.real1editor.enough.ui.theme.Border
+import com.real1editor.enough.ui.theme.EnoughTheme
+import com.real1editor.enough.ui.theme.Muted
+import com.real1editor.enough.ui.theme.OnBackground
+import com.real1editor.enough.ui.theme.SurfaceElevated
+import com.real1editor.enough.ui.theme.TabularNumberStyle
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BudgetPicker(
     minutes: Int,
@@ -30,6 +49,9 @@ fun BudgetPicker(
     var useHours by rememberSaveable { mutableStateOf(false) }
     val displayValue = if (useHours) minutes / 60 else minutes
     var input by remember(useHours, displayValue) { mutableStateOf(displayValue.toString()) }
+
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     val presets = if (useHours) {
         listOf(1, 2, 3, 6)
@@ -42,25 +64,36 @@ fun BudgetPicker(
         stringResource(R.string.budget_unit_minutes)
     }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    val chipColors = FilterChipDefaults.filterChipColors(
+        selectedContainerColor = AccentSoft,
+        selectedLabelColor = AccentStrong,
+        containerColor = SurfaceElevated,
+        labelColor = Muted,
+    )
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
                 selected = !useHours,
                 onClick = { useHours = false },
                 label = { Text(stringResource(R.string.budget_unit_minutes)) },
+                colors = chipColors,
             )
             FilterChip(
                 selected = useHours,
                 onClick = { useHours = true },
                 label = { Text(stringResource(R.string.budget_unit_hours)) },
+                colors = chipColors,
             )
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             presets.forEach { preset ->
                 FilterChip(
@@ -69,12 +102,16 @@ fun BudgetPicker(
                         val value = if (useHours) preset * 60 else preset
                         onChange(value)
                     },
-                    label = { Text("$preset $unit") },
+                    label = {
+                        Text(
+                            text = "$preset $unit",
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    },
+                    colors = chipColors,
                 )
             }
         }
-
-        Spacer(modifier = Modifier.height(8.dp))
 
         OutlinedTextField(
             value = input,
@@ -93,8 +130,38 @@ fun BudgetPicker(
                 )
             },
             singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Number,
+                imeAction = ImeAction.Done,
+            ),
+            keyboardActions = KeyboardActions(
+                onDone = {
+                    focusManager.clearFocus()
+                    keyboardController?.hide()
+                },
+            ),
+            textStyle = MaterialTheme.typography.titleMedium.merge(TabularNumberStyle)
+                .copy(textAlign = TextAlign.Start),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = AccentStrong,
+                unfocusedBorderColor = Border,
+                focusedLabelColor = AccentStrong,
+                unfocusedLabelColor = Muted,
+                cursorColor = AccentStrong,
+                focusedTextColor = OnBackground,
+                unfocusedTextColor = OnBackground,
+            ),
             modifier = Modifier.fillMaxWidth(),
         )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun BudgetPickerPreview() {
+    EnoughTheme {
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(16.dp)) {
+            BudgetPicker(minutes = 30, onChange = {})
+        }
     }
 }
