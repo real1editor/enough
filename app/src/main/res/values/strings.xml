@@ -6,6 +6,11 @@
     <string name="home_subtitle">Know when to stop. Feel good about it.</string>
     <string name="home_test_blocker">Test blocker screen</string>
     <string name="home_test_blocker_caption">Slice 1 verification trigger</string>
+    <string name="home_guard_active">On track</string>
+    <string name="home_tracked_apps">Tracked apps</string>
+    <string name="home_add_app_subtitle">Choose an app and set a daily budget.</string>
+    <string name="home_empty_title">Nothing to watch yet</string>
+    <string name="home_empty_body">Add an app, choose a daily budget, and optionally switch on Kick-Out when you want a hard stop.</string>
 
     <string name="blocker_title">That\'s Enough.</string>
     <plurals name="blocker_message">
@@ -16,6 +21,8 @@
     <string name="blocker_time_spent">Time spent today</string>
     <string name="blocker_exit_home">Exit to Home</string>
     <string name="blocker_footer">You made a plan. We helped you keep it.</string>
+    <string name="blocker_status">Limit reached</string>
+    <string name="blocker_budget_label">Daily budget · %1$d min</string>
 
     <string name="channel_monitoring">Active monitoring</string>
     <string name="channel_monitoring_desc">Quiet status notification while Enough watches your usage.</string>
@@ -36,18 +43,25 @@
     </plurals>
 
     <string name="home_monitoring_on">Monitoring on</string>
-    <string name="home_monitoring_off">Paused</string>
+    <string name="home_monitoring_off">Monitoring off</string>
     <string name="home_add_app">Add an app to track</string>
-    <string name="home_empty">No apps tracked yet. Add one to set a daily budget.</string>
 
     <string name="permission_title">Give Enough the permissions it needs</string>
     <string name="permission_ready">Permissions ready — Enough is on guard</string>
     <string name="permission_usage_access">Usage access</string>
+    <string name="permission_usage_access_detail">Lets Enough see which tracked app is in the foreground. Usage stays on your device.</string>
     <string name="permission_overlay">Display over other apps</string>
+    <string name="permission_overlay_detail">Lets Enough show the stop screen on top of an app when its budget is spent.</string>
     <string name="permission_notifications">Notifications</string>
+    <string name="permission_notifications_detail">Sends quiet reminders before a budget ends. Nothing is sent off-device.</string>
     <string name="permission_grant">Grant</string>
+    <string name="permission_ready_caption">Usage access, display, and notifications are ready. Enough can keep watch.</string>
+    <string name="permission_pending_caption">Grant these once so Enough can keep its promise.</string>
+    <string name="permission_granted_label">Granted</string>
+    <string name="permission_needed_label">Action needed</string>
 
     <string name="picker_search">Search apps</string>
+    <string name="picker_empty">No apps match your search.</string>
 
     <string name="budget_minutes">Minutes per day</string>
     <string name="budget_hours">Hours per day</string>
@@ -55,11 +69,11 @@
     <string name="budget_unit_hours">h</string>
 
     <string name="card_remove">Remove</string>
-    <string name="card_usage">%1$s of %2$d min used today</string>
     <string name="card_kickout">Kick-Out Mode</string>
     <string name="card_cooldown">Unlocks in %1$d s</string>
     <string name="card_edit_budget">Edit budget</string>
     <string name="card_hide_budget">Hide budget</string>
+    <string name="card_budget">Daily budget · %1$d min</string>
 
     <string name="cooldown_title">Cooldown active</string>
     <plurals name="cooldown_message">

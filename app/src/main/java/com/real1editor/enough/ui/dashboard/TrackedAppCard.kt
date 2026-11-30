@@ -1,17 +1,14 @@
 package com.real1editor.enough.ui.dashboard
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,14 +21,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.real1editor.enough.R
 import com.real1editor.enough.data.model.TrackedAppRule
 import com.real1editor.enough.ui.components.BudgetPicker
-import com.real1editor.enough.ui.theme.Accent
+import com.real1editor.enough.ui.components.EnoughCard
+import com.real1editor.enough.ui.components.EnoughSecondaryButton
+import com.real1editor.enough.ui.components.GlyphAvatar
+import com.real1editor.enough.ui.components.StatusPill
+import com.real1editor.enough.ui.components.StatusTone
+import com.real1editor.enough.ui.components.TabularText
+import com.real1editor.enough.ui.components.UsageProgress
+import com.real1editor.enough.ui.components.statusColor
+import com.real1editor.enough.ui.theme.Coral
+import com.real1editor.enough.ui.theme.EnoughTheme
 import com.real1editor.enough.ui.theme.Muted
-import com.real1editor.enough.ui.theme.Surface
-import com.real1editor.enough.ui.theme.Warning
+import com.real1editor.enough.ui.theme.OnBackground
+import com.real1editor.enough.ui.theme.SurfaceElevated
 import com.real1editor.enough.util.TimeUtils
 
 @Composable
@@ -60,73 +67,117 @@ fun TrackedAppCard(
     } else {
         0f
     }
+    val tone = when {
+        elapsed >= rule.limitSeconds -> StatusTone.Blocked
+        elapsed >= rule.warningThresholdSeconds -> StatusTone.Pending
+        else -> StatusTone.Active
+    }
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Surface, RoundedCornerShape(20.dp))
-            .padding(18.dp),
+    EnoughCard(
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = rule.appName, style = MaterialTheme.typography.titleMedium)
-                Text(text = rule.packageName, style = MaterialTheme.typography.bodyMedium, color = Muted)
+            GlyphAvatar(
+                glyph = rule.appName.take(1).ifBlank { "·" }.uppercase(),
+                tone = tone,
+                size = 46.dp,
+            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 14.dp),
+            ) {
+                Text(
+                    text = rule.appName,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = OnBackground,
+                )
+                Text(
+                    text = rule.packageName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Muted,
+                )
             }
             TextButton(onClick = onRemove) {
-                Text(stringResource(R.string.card_remove), color = Warning)
+                Text(
+                    text = stringResource(R.string.card_remove),
+                    color = Coral,
+                    style = MaterialTheme.typography.labelLarge,
+                )
             }
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
-
-        Text(
-            text = stringResource(
-                R.string.card_usage,
-                TimeUtils.formatElapsed(elapsed),
-                rule.dailyLimitMinutes,
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            color = Muted,
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        LinearProgressIndicator(
-            progress = { progress },
-            modifier = Modifier.fillMaxWidth(),
-            color = if (progress >= 1f) Warning else Accent,
-        )
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = stringResource(R.string.card_kickout),
-                    style = MaterialTheme.typography.titleMedium,
+                    text = stringResource(R.string.blocker_time_spent),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Muted,
+                    modifier = Modifier.weight(1f),
                 )
-                if (cooldownSeconds > 0) {
-                    Text(
-                        text = stringResource(R.string.card_cooldown, cooldownSeconds),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Warning,
-                    )
-                }
+                StatusPill(
+                    text = stringResource(
+                        when (tone) {
+                            StatusTone.Blocked -> R.string.blocker_status
+                            StatusTone.Pending -> R.string.permission_needed_label
+                            else -> R.string.home_guard_active
+                        },
+                    ),
+                    tone = tone,
+                )
             }
-            Switch(
-                checked = rule.kickOutEnabled,
-                onCheckedChange = { enable ->
-                    blockedAttempt = onToggleKickOut(enable) > 0L
-                },
+            TabularText(
+                text = TimeUtils.formatElapsed(elapsed),
+                style = MaterialTheme.typography.headlineMedium,
+                color = statusColor(tone),
+            )
+            UsageProgress(progress = progress, tone = tone)
+
+            TabularText(
+                text = stringResource(R.string.card_budget, rule.dailyLimitMinutes),
+                style = MaterialTheme.typography.bodySmall,
+                color = Muted,
             )
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
-        TextButton(onClick = { expanded = !expanded }) {
-            Text(
-                text = if (expanded) {
-                    stringResource(R.string.card_hide_budget)
-                } else {
-                    stringResource(R.string.card_edit_budget)
-                },
+        // Kick-Out and its budget control belong to the same control group, so
+        // they sit closer together than the surrounding content sections.
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.card_kickout),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = OnBackground,
+                    )
+                    if (cooldownSeconds > 0) {
+                        TabularText(
+                            text = stringResource(R.string.card_cooldown, cooldownSeconds),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = statusColor(StatusTone.Pending),
+                        )
+                    }
+                }
+                Switch(
+                    checked = rule.kickOutEnabled,
+                    onCheckedChange = { enable ->
+                        blockedAttempt = onToggleKickOut(enable) > 0L
+                    },
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = OnBackground,
+                        checkedTrackColor = statusColor(StatusTone.Active),
+                        uncheckedThumbColor = Muted,
+                        uncheckedTrackColor = SurfaceElevated,
+                    ),
+                )
+            }
+
+            EnoughSecondaryButton(
+                text = stringResource(
+                    if (expanded) R.string.card_hide_budget else R.string.card_edit_budget,
+                ),
+                onClick = { expanded = !expanded },
+                modifier = Modifier.fillMaxWidth(),
             )
         }
 
@@ -138,14 +189,21 @@ fun TrackedAppCard(
     if (showCooldownDialog) {
         AlertDialog(
             onDismissRequest = { blockedAttempt = false },
-            title = { Text(stringResource(R.string.cooldown_title)) },
+            containerColor = SurfaceElevated,
+            title = {
+                Text(
+                    text = stringResource(R.string.cooldown_title),
+                    color = OnBackground,
+                )
+            },
             text = {
                 Text(
-                    pluralStringResource(
+                    text = pluralStringResource(
                         R.plurals.cooldown_message,
                         count = cooldownSeconds.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
                         cooldownSeconds,
                     ),
+                    color = Muted,
                 )
             },
             confirmButton = {
@@ -154,5 +212,27 @@ fun TrackedAppCard(
                 }
             },
         )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun TrackedAppCardPreview() {
+    EnoughTheme {
+        androidx.compose.foundation.layout.Box(Modifier.padding(16.dp)) {
+            TrackedAppCard(
+                rule = TrackedAppRule(
+                    packageName = "com.example.app",
+                    appName = "Example",
+                    dailyLimitMinutes = 60,
+                    elapsedSecondsToday = 31 * 60L,
+                    kickOutEnabled = true,
+                ),
+                nowMillis = 0L,
+                onRemove = {},
+                onLimitChange = {},
+                onToggleKickOut = { 0L },
+            )
+        }
     }
 }

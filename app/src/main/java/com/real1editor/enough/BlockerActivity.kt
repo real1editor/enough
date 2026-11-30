@@ -10,18 +10,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,15 +26,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.real1editor.enough.ui.theme.Accent
+import com.real1editor.enough.ui.components.EnoughCard
+import com.real1editor.enough.ui.components.EnoughPrimaryButton
+import com.real1editor.enough.ui.components.StatusPill
+import com.real1editor.enough.ui.components.StatusTone
+import com.real1editor.enough.ui.components.TabularText
 import com.real1editor.enough.ui.theme.Background
+import com.real1editor.enough.ui.theme.Coral
+import com.real1editor.enough.ui.theme.CoralSoft
 import com.real1editor.enough.ui.theme.EnoughTheme
 import com.real1editor.enough.ui.theme.Muted
 import com.real1editor.enough.ui.theme.OnBackground
-import com.real1editor.enough.ui.theme.Surface
-import com.real1editor.enough.ui.theme.Warning
 import com.real1editor.enough.util.TimeUtils
 
 /**
@@ -56,7 +56,10 @@ class BlockerActivity : ComponentActivity() {
         val limitMinutes = intent.getIntExtra(EXTRA_MINUTES, 0)
         val elapsedSeconds = intent.getLongExtra(EXTRA_SECONDS, 0L)
 
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        window.addFlags(
+            WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
+                WindowManager.LayoutParams.FLAG_SECURE,
+        )
 
         setContent {
             EnoughTheme {
@@ -112,21 +115,26 @@ private fun BlockerScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             Box(
                 modifier = Modifier
                     .size(92.dp)
                     .clip(CircleShape)
-                    .background(Warning.copy(alpha = 0.14f)),
+                    .background(CoralSoft),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(text = "⏱", fontSize = 44.sp)
+                Text(text = "⏱", fontSize = 44.sp, color = Coral)
             }
+
+            StatusPill(
+                text = stringResource(R.string.blocker_status),
+                tone = StatusTone.Blocked,
+            )
 
             Text(
                 text = stringResource(R.string.blocker_title),
-                style = MaterialTheme.typography.displaySmall,
+                style = MaterialTheme.typography.displayMedium,
                 color = OnBackground,
                 textAlign = TextAlign.Center,
             )
@@ -148,44 +156,43 @@ private fun BlockerScreen(
                 textAlign = TextAlign.Center,
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Surface)
-                    .padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+            EnoughCard(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = 24.dp,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
                     text = stringResource(R.string.blocker_time_spent),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = Muted,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
                 )
-                Text(
+                TabularText(
                     text = TimeUtils.formatElapsed(elapsedSeconds),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = Warning,
+                    style = MaterialTheme.typography.displayMedium,
+                    color = Coral,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
                 )
+                if (limitMinutes > 0) {
+                    TabularText(
+                        text = stringResource(R.string.blocker_budget_label, limitMinutes),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Muted,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Button(
+            EnoughPrimaryButton(
+                text = stringResource(R.string.blocker_exit_home),
+                glyph = "⌂",
                 onClick = onExitHome,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Accent,
-                    contentColor = OnBackground,
-                ),
-            ) {
-                Text(text = stringResource(R.string.blocker_exit_home))
-            }
+                containerColor = Coral,
+                contentColor = Background,
+            )
 
             Text(
                 text = stringResource(R.string.blocker_footer),
@@ -194,5 +201,19 @@ private fun BlockerScreen(
                 textAlign = TextAlign.Center,
             )
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun BlockerScreenPreview() {
+    EnoughTheme {
+        BlockerScreen(
+            appName = "TikTok",
+            packageName = "com.zhiliaoapp.musically",
+            limitMinutes = 30,
+            elapsedSeconds = 31 * 60L,
+            onExitHome = {},
+        )
     }
 }
