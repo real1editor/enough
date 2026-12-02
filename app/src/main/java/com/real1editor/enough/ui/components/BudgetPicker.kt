@@ -39,6 +39,15 @@ import com.real1editor.enough.ui.theme.Muted
 import com.real1editor.enough.ui.theme.OnBackground
 import com.real1editor.enough.ui.theme.SurfaceElevated
 import com.real1editor.enough.ui.theme.TabularNumberStyle
+import java.math.BigDecimal
+import java.math.RoundingMode
+import kotlin.math.roundToInt
+
+private fun formatHours(minutes: Int): String =
+    BigDecimal(minutes)
+        .divide(BigDecimal(60), 2, RoundingMode.HALF_UP)
+        .stripTrailingZeros()
+        .toPlainString()
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -47,8 +56,7 @@ fun BudgetPicker(
     onChange: (Int) -> Unit,
 ) {
     var useHours by rememberSaveable { mutableStateOf(false) }
-    val displayValue = if (useHours) minutes / 60 else minutes
-    var input by remember(useHours, displayValue) { mutableStateOf(displayValue.toString()) }
+    var input by rememberSaveable { mutableStateOf(minutes.toString()) }
 
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -78,13 +86,19 @@ fun BudgetPicker(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
                 selected = !useHours,
-                onClick = { useHours = false },
+                onClick = {
+                    useHours = false
+                    input = minutes.toString()
+                },
                 label = { Text(stringResource(R.string.budget_unit_minutes)) },
                 colors = chipColors,
             )
             FilterChip(
                 selected = useHours,
-                onClick = { useHours = true },
+                onClick = {
+                    useHours = true
+                    input = formatHours(minutes)
+                },
                 label = { Text(stringResource(R.string.budget_unit_hours)) },
                 colors = chipColors,
             )
@@ -97,9 +111,10 @@ fun BudgetPicker(
         ) {
             presets.forEach { preset ->
                 FilterChip(
-                    selected = displayValue == preset,
+                    selected = if (useHours) minutes == preset * 60 else minutes == preset,
                     onClick = {
                         val value = if (useHours) preset * 60 else preset
+                        input = preset.toString()
                         onChange(value)
                     },
                     label = {
@@ -116,10 +131,16 @@ fun BudgetPicker(
         OutlinedTextField(
             value = input,
             onValueChange = { raw ->
-                val digits = raw.filter { it.isDigit() }
-                input = digits
-                digits.toIntOrNull()?.let { value ->
-                    onChange(if (useHours) value * 60 else value)
+                val cleaned = raw.filter { it.isDigit() || it == '.' || it == ',' }
+                    .replace(',', '.')
+                input = cleaned
+                cleaned.toDoubleOrNull()?.takeIf { it > 0.0 }?.let { value ->
+                    val total = if (useHours) {
+                        (value * 60).roundToInt()
+                    } else {
+                        value.roundToInt()
+                    }
+                    if (total in 1..600) onChange(total)
                 }
             },
             label = {
