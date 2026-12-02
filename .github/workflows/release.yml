@@ -66,6 +66,24 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
+      - name: Derive version from tag
+        id: version
+        run: |
+          set -eu
+          VERSION_NAME="${GITHUB_REF_NAME#v}"
+          if ! printf '%s' "$VERSION_NAME" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "Tag must look like v1.2.3, got $GITHUB_REF_NAME"
+            exit 1
+          fi
+          MAJOR="${VERSION_NAME%%.*}"
+          REST="${VERSION_NAME#*.}"
+          MINOR="${REST%%.*}"
+          PATCH="${REST#*.}"
+          VERSION_CODE=$((10#$MAJOR * 10000 + 10#$MINOR * 100 + 10#$PATCH))
+          echo "name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "Building $VERSION_NAME ($VERSION_CODE)"
+
       - name: Decode signing keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -81,7 +99,25 @@ jobs:
           test -n "$KEY_PASSWORD" || { echo "KEY_PASSWORD secret is missing"; exit 1; }
 
       - name: Test, lint and build signed release APK
-        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
+        run: >-
+          ./gradlew --no-daemon
+          -PversionName=${{ steps.version.outputs.name }}
+          -PversionCode=${{ steps.version.outputs.code }}
+          testDebugUnitTest lintDebug assembleRelease
+
+      - name: Verify APK signature and version
+        run: |
+          set -eu
+          APK="app/build/outputs/apk/release/app-release.apk"
+          APKSIGNER="$ANDROID_HOME/build-tools/34.0.0/apksigner"
+          AAPT2="$ANDROID_HOME/build-tools/34.0.0/aapt2"
+          test -x "$APKSIGNER" || { echo "apksigner not found at $APKSIGNER"; exit 1; }
+          test -x "$AAPT2" || { echo "aapt2 not found at $AAPT2"; exit 1; }
+          "$APKSIGNER" verify --verbose "$APK"
+          BADGING="$("$AAPT2" dump badging "$APK")"
+          printf '%s\n' "$BADGING" | grep -F \
+            "versionCode='${{ steps.version.outputs.code }}' versionName='${{ steps.version.outputs.name }}'" \
+            || { echo "APK version metadata does not match the pushed tag"; exit 1; }
 
       - name: Generate SHA-256 checksum
         run: sha256sum app/build/outputs/apk/release/app-release.apk > app-release.sha256

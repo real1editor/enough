@@ -8,11 +8,12 @@ Package: `com.real1editor.enough` · Kotlin + Jetpack Compose · minSdk 26 / tar
 
 ## Features
 
-- **App picker** — search every installed launchable app and set a daily budget in minutes or hours.
+- **App picker** — search every installed launchable app, see its real launcher icon, and set a daily budget in minutes or hours.
 - **Quiet tracking** — a foreground service polls `UsageStatsManager.queryEvents()` once per second and accumulates active foreground seconds per tracked app. State resets at local midnight.
 - **Heads-up warning** — high-priority notification at 80% of the daily budget.
 - **Limit notification** — high-priority alert when the budget is reached.
-- **Kick-Out Mode (off by default)** — starts a full-screen, non-dismissible `BlockerActivity` over the tracked app, with a single **Exit to Home** action. While the app is locked, re-entry re-shows the blocker instead of the target app.
+- **Kick-Out Mode (off by default)** — starts a full-screen, non-dismissible `BlockerActivity` over the tracked app, with a single **Exit to Home** action. While the app is locked, re-entry re-shows the blocker instead of the target app. If display-over-other-apps is revoked, the dashboard and affected card show a direct **Grant** action.
+- **Adaptive icon** — safe-zone artwork with a charcoal background, emerald mark, round launcher fallback, and a single-tint Android 13+ themed icon.
 - **Cooldown friction lock** — enabling Kick-Out starts a short cooldown; disabling it before the cooldown expires is blocked with an explanatory dialog.
 - **Boot recovery** — `BootReceiver` restarts monitoring after reboot or app replacement.
 
@@ -24,7 +25,7 @@ Grant the three onboarding permissions from the dashboard:
 2. **Display over other apps** — required for Kick-Out to appear above the tracked app.
 3. **Notifications** (Android 13+) — required for warnings and limit alerts.
 
-Without overlay permission, the app still notifies when a budget is reached; Kick-Out simply cannot display.
+Without overlay permission, the app still notifies when a budget is reached; Kick-Out simply cannot display. The dashboard warns only when a tracked app actually has Kick-Out enabled, so monitoring alone never produces a false prompt.
 
 ## Build
 
@@ -59,12 +60,12 @@ Then open <http://localhost:4173>.
 
 ## Releases
 
-Pushing a `v*` tag (for example `v1.0.0`) runs `.github/workflows/release.yml`. It builds a signed APK, generates `app-release.sha256`, and publishes both on the GitHub Release page. The website download buttons point to `https://github.com/real1editor/enough/releases/latest`.
+Pushing a `v*` tag (for example `v1.1.0`) runs `.github/workflows/release.yml`. It derives `versionName` and `versionCode` from the tag, builds a signed APK, verifies the signature and version metadata with `apksigner`/`aapt2`, generates `app-release.sha256`, and publishes both on the GitHub Release page. The website download buttons point to `https://github.com/real1editor/enough/releases/latest`.
 
-The current public release is [`v1.0.0`](https://github.com/real1editor/enough/releases/tag/v1.0.0), with `app-release.apk` and `app-release.sha256`. Its verified SHA-256 is:
+The current public release is [`v1.1.0`](https://github.com/real1editor/enough/releases/tag/v1.1.0), with `app-release.apk` and `app-release.sha256`. It reports `versionCode 3`, `versionName 1.1.0`. Its verified SHA-256 is:
 
 ```text
-b38647a52a73fa07b72f29430e968a060748bb921046ba69ebe8508486c8ab04
+33459a0364a0e3e0a9198db87eca06c9fadbb72c2bba67804ba652e0a77982d5
 ```
 
 `apksigner verify` confirms the APK is signed with APK Signature Scheme v2. Signer certificate SHA-256 digest: `1438857f3bb5f2ae5d7b05823be8090d8e9d188fa858a15bed48424c9b664991`.

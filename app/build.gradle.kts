@@ -8,6 +8,11 @@ plugins {
 // Set only by the release workflow. Local debug builds need no signing secrets.
 val releaseSigningEnabled = !System.getenv("KEYSTORE_FILE").isNullOrBlank()
 
+// The release workflow passes -PversionCode / -PversionName derived from the
+// pushed tag. Local builds keep the last published values as defaults.
+val releaseVersionCode = (findProperty("versionCode") as String?)?.toIntOrNull() ?: 3
+val releaseVersionName = (findProperty("versionName") as String?) ?: "1.1.0"
+
 android {
     namespace = "com.real1editor.enough"
     compileSdk = 34
@@ -28,8 +33,8 @@ android {
         applicationId = "com.real1editor.enough"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.1.0"
+        versionCode = releaseVersionCode
+        versionName = releaseVersionName
     }
 
     buildTypes {
