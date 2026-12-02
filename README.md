@@ -46,6 +46,12 @@ GitHub Actions (`.github/workflows/ci.yml`) runs compile, unit tests, lint and d
 
 Unit tests cover the budget evaluator, cooldown policy, elapsed-time formatting and repository state transitions (25 tests). Alert and lock state is persisted in Room, so tests use `InMemoryTrackedAppRepository`, which mirrors the same contract without an emulator. Android lint currently reports no issues.
 
+## Project docs
+
+- [`docs/DEVICE_QA.md`](docs/DEVICE_QA.md) — device matrix, permission/blocker/accessibility checks, OEM battery notes.
+- [`docs/TOOLCHAIN_MIGRATION.md`](docs/TOOLCHAIN_MIGRATION.md) — the planned v1.2.0 Android build-stack upgrade.
+- [`docs/PLAY_STORE.md`](docs/PLAY_STORE.md) — policy declarations, Data safety answers, listing copy, and submission checklist.
+
 ## Website
 
 The free public landing page is deployed on Vercel Hobby at <https://enough-delta-wine.vercel.app/>. It is built from the `web/` directory with no build command; settings are in `vercel.json` and `web/README.md`.
@@ -88,6 +94,7 @@ Dependencies are provided manually through `AppContainer`; there is no DI framew
 
 - Android exposes no public API to force-stop a third-party app. Kick-Out works by covering the target app with an activity, not by killing its process. True force-stop would require Shizuku, root, device-owner privileges, or an accessibility service.
 - Usage-event polling is approximate (1 s granularity) and depends on the device granting usage access and allowing background execution of the foreground service.
+- Overlay permission is required only for Kick-Out, not for monitoring. The dashboard warns and offers a direct **Grant** action when a tracked rule uses Kick-Out without it; notify-only mode remains intentionally supported.
 - Daily usage, lock state and notification de-duplication flags are persisted in Room, but a forced stop of the app can still delay re-arming the blocker until the service is restarted.
 
 Prior-art research and feasibility notes are in `RESEARCH.md`.
