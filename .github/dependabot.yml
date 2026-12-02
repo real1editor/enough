@@ -13,6 +13,11 @@ updates:
           - version-update:semver-major
       # KSP releases are coupled to the Kotlin version. Upgrade both together.
       - dependency-name: "com.google.devtools.ksp"
+      # Coroutines minor releases also require a newer Kotlin compiler.
+      - dependency-name: "org.jetbrains.kotlinx:kotlinx-coroutines-android"
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
 
   - package-ecosystem: github-actions
     directory: /
