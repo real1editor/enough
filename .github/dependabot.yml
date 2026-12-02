@@ -5,19 +5,24 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
-    # Toolchain jumps (AGP, Kotlin, Compose, Room, DataStore) need a planned
-    # migration. Keep patch/minor updates flowing, but never auto-open majors.
+    # The Android build stack is pinned as one unit. AGP, Kotlin, KSP, Compose,
+    # AndroidX and the Gradle wrapper all move together with compileSdk; bumping
+    # one in isolation produces red PRs. Upgrade them in a dedicated migration.
     ignore:
       - dependency-name: "*"
         update-types:
           - version-update:semver-major
-      # KSP releases are coupled to the Kotlin version. Upgrade both together.
+      - dependency-name: "com.android.application"
+      - dependency-name: "org.jetbrains.kotlin*"
       - dependency-name: "com.google.devtools.ksp"
-      # Coroutines minor releases also require a newer Kotlin compiler.
+      - dependency-name: "androidx.compose*"
+      - dependency-name: "androidx.core*"
+      - dependency-name: "androidx.activity*"
+      - dependency-name: "androidx.lifecycle*"
+      - dependency-name: "androidx.room*"
+      - dependency-name: "androidx.datastore*"
       - dependency-name: "org.jetbrains.kotlinx:kotlinx-coroutines-android"
-        update-types:
-          - version-update:semver-major
-          - version-update:semver-minor
+      - dependency-name: "gradle-wrapper"
 
   - package-ecosystem: github-actions
     directory: /
