@@ -1,8 +1,12 @@
 # Device QA checklist
 
-Status at the final v1.1.0 pass: **not executed on hardware**. No Android device
-was attached to the build machine, so this checklist is the remaining manual gate
-before calling the release fully validated.
+Status: **partial pass on Samsung SM-A125F (Galaxy A12), Android 11, One UI.**
+Verified on hardware: release install, permissions, add-app picker, real icons,
+budget presets, decimal-hour entry (`30 min → 0.5 h`, `1.5 h → 90 min`), numeric
+IME Done, tracking notification (`TikTok Lite · 1:32 of 60 min`), private lock
+screen visibility, blocker launch at limit, back-key consumption, Exit to Home,
+and blocker re-entry. Still outstanding: launcher-mask screenshots, TalkBack,
+font-scale sweeps, reboot persistence, and other OEM families.
 
 ## Install
 

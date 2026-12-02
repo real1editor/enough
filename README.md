@@ -68,10 +68,10 @@ Then open <http://localhost:4173>.
 
 Pushing a `v*` tag (for example `v1.1.0`) runs `.github/workflows/release.yml`. It derives `versionName` and `versionCode` from the tag, builds a signed APK, verifies the signature and version metadata with `apksigner`/`aapt2`, generates `app-release.sha256`, and publishes both on the GitHub Release page. The website download buttons point to `https://github.com/real1editor/enough/releases/latest`.
 
-The current public release is [`v1.1.0`](https://github.com/real1editor/enough/releases/tag/v1.1.0), with `app-release.apk` and `app-release.sha256`. It reports `versionCode 3`, `versionName 1.1.0`. Its verified SHA-256 is:
+The current public release is [`v1.1.1`](https://github.com/real1editor/enough/releases/tag/v1.1.1), with `app-release.apk` and `app-release.sha256`. It reports `versionCode 10101`, `versionName 1.1.1`. Its verified SHA-256 is:
 
 ```text
-33459a0364a0e3e0a9198db87eca06c9fadbb72c2bba67804ba652e0a77982d5
+42af345ea38b3e091f84ea37a1d4a3df866b5fae3ee50f6d4295ffee913c8076
 ```
 
 `apksigner verify` confirms the APK is signed with APK Signature Scheme v2. Signer certificate SHA-256 digest: `1438857f3bb5f2ae5d7b05823be8090d8e9d188fa858a15bed48424c9b664991`.
