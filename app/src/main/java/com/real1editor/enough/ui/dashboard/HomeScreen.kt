@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -38,6 +39,7 @@ import com.real1editor.enough.ui.components.EnoughCard
 import com.real1editor.enough.ui.components.EnoughPrimaryButton
 import com.real1editor.enough.ui.components.GlyphAvatar
 import com.real1editor.enough.ui.components.SectionHeading
+import com.real1editor.enough.ui.components.StatusPill
 import com.real1editor.enough.ui.components.StatusTone
 import com.real1editor.enough.ui.components.statusColor
 import com.real1editor.enough.ui.onboarding.PermissionOnboardingCard
@@ -63,6 +65,10 @@ fun HomeScreen(
     onTestBlocker: () -> Unit,
 ) {
     var showPicker by remember { mutableStateOf(false) }
+    // Only warn when a rule actually relies on Kick-Out; monitoring alone does
+    // not need overlay access. Monitoring preconditions are intentionally unchanged.
+    val needsOverlayForKickOut = !state.permissions.overlay &&
+        state.rules.any { it.kickOutEnabled }
 
     Column(
         modifier = Modifier
@@ -126,6 +132,30 @@ fun HomeScreen(
             onRequestNotifications = onRequestNotifications,
         )
 
+        if (needsOverlayForKickOut) {
+            Spacer(modifier = Modifier.height(16.dp))
+            EnoughCard {
+                StatusPill(
+                    text = stringResource(R.string.overlay_guard_banner_title),
+                    tone = StatusTone.Pending,
+                )
+                Text(
+                    text = stringResource(R.string.overlay_guard_banner_detail),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Muted,
+                )
+                TextButton(
+                    onClick = onOpenOverlay,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.overlay_guard_banner_action),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            }
+        }
+
         Spacer(modifier = Modifier.height(24.dp))
         SectionHeading(
             title = stringResource(R.string.home_tracked_apps),
@@ -171,6 +201,8 @@ fun HomeScreen(
                 TrackedAppCard(
                     rule = rule,
                     nowMillis = state.nowMillis,
+                    overlayGranted = state.permissions.overlay,
+                    onGrantOverlay = onOpenOverlay,
                     onRemove = { onRemoveApp(rule.packageName) },
                     onLimitChange = { minutes -> onLimitChange(rule.packageName, minutes) },
                     onToggleKickOut = { enable -> onToggleKickOut(rule, enable) },
@@ -217,7 +249,15 @@ private fun HomeScreenPreview() {
     EnoughTheme {
         HomeScreen(
             state = HomeUiState(
-                rules = emptyList(),
+                rules = listOf(
+                    TrackedAppRule(
+                        packageName = "com.example.app",
+                        appName = "Example",
+                        dailyLimitMinutes = 60,
+                        elapsedSecondsToday = 12 * 60L,
+                        kickOutEnabled = true,
+                    ),
+                ),
                 permissions = PermissionState(),
                 monitoringEnabled = true,
             ),

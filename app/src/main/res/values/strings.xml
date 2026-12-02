@@ -74,6 +74,12 @@
     <string name="card_edit_budget">Edit budget</string>
     <string name="card_hide_budget">Hide budget</string>
     <string name="card_budget">Daily budget · %1$d min</string>
+    <string name="card_budget_saved">Saved</string>
+    <string name="overlay_guard_card_label">Overlay off</string>
+    <string name="overlay_guard_card_detail">Kick-Out cannot show its stop screen until display access is granted.</string>
+    <string name="overlay_guard_banner_title">Kick-Out needs display access</string>
+    <string name="overlay_guard_banner_detail">Display over other apps is off, so the stop screen may not appear when a budget ends. Grant it to keep the hard stop working.</string>
+    <string name="overlay_guard_banner_action">Grant access</string>
 
     <string name="cooldown_title">Cooldown active</string>
     <plurals name="cooldown_message">

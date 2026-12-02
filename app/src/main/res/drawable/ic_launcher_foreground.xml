@@ -4,10 +4,14 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!--
+      Artwork stays within 24..84 of the 108dp adaptive canvas, i.e. inside the
+      66dp safe zone, so circle/squircle/One UI masks never clip the mark.
+    -->
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M54,18a36,36 0 1,0 0,72a36,36 0 1,0 0,-72z" />
+        android:fillColor="#FF34D399"
+        android:pathData="M54,24a30,30 0 1,0 0,60a30,30 0 1,0 0,-60z" />
     <path
-        android:fillColor="#FF7B61FF"
-        android:pathData="M44,42h20a4,4 0 0,1 4,4v16a4,4 0 0,1 -4,4h-20a4,4 0 0,1 -4,-4v-16a4,4 0 0,1 4,-4z" />
+        android:fillColor="#FFF4F7F5"
+        android:pathData="M46,43h5v22h-5zM57,43h5v22h-5z" />
 </vector>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!--
+      Single-tint silhouette for Android 13+ themed icons. evenOdd turns the two
+      bar subpaths into cut-outs so the pause mark survives system tinting.
+    -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M54,24a30,30 0 1,0 0,60a30,30 0 1,0 0,-60zM46,43h5v22h-5zM57,43h5v22h-5z" />
+</vector>

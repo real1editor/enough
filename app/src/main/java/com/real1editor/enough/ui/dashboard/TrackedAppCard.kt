@@ -1,10 +1,16 @@
 package com.real1editor.enough.ui.dashboard
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -12,7 +18,9 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -25,10 +33,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.real1editor.enough.R
 import com.real1editor.enough.data.model.TrackedAppRule
+import com.real1editor.enough.ui.components.AppIconAvatar
 import com.real1editor.enough.ui.components.BudgetPicker
 import com.real1editor.enough.ui.components.EnoughCard
 import com.real1editor.enough.ui.components.EnoughSecondaryButton
-import com.real1editor.enough.ui.components.GlyphAvatar
 import com.real1editor.enough.ui.components.StatusPill
 import com.real1editor.enough.ui.components.StatusTone
 import com.real1editor.enough.ui.components.TabularText
@@ -40,17 +48,37 @@ import com.real1editor.enough.ui.theme.Muted
 import com.real1editor.enough.ui.theme.OnBackground
 import com.real1editor.enough.ui.theme.SurfaceElevated
 import com.real1editor.enough.util.TimeUtils
+import kotlinx.coroutines.delay
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TrackedAppCard(
     rule: TrackedAppRule,
     nowMillis: Long,
+    overlayGranted: Boolean,
+    onGrantOverlay: () -> Unit,
     onRemove: () -> Unit,
     onLimitChange: (Int) -> Unit,
     onToggleKickOut: (Boolean) -> Long,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     var blockedAttempt by remember { mutableStateOf(false) }
+    var savedTick by remember { mutableIntStateOf(0) }
+    var showSaved by remember { mutableStateOf(false) }
+
+    // Anchor on the card header: when the editor expands lower down a long
+    // list, bring the time/status top back into view rather than the whole
+    // card (which may be taller than the viewport).
+    val topAnchor = remember { BringIntoViewRequester() }
+    LaunchedEffect(expanded) {
+        if (expanded) topAnchor.bringIntoView()
+    }
+    LaunchedEffect(savedTick) {
+        if (savedTick == 0) return@LaunchedEffect
+        showSaved = true
+        delay(1_200)
+        showSaved = false
+    }
 
     val cooldownSeconds = if (rule.kickOutEnabled) {
         ((rule.cooldownUnlockTimestamp - nowMillis) / 1_000L).coerceAtLeast(0L)
@@ -76,8 +104,12 @@ fun TrackedAppCard(
     EnoughCard(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            GlyphAvatar(
+        Row(
+            modifier = Modifier.bringIntoViewRequester(topAnchor),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AppIconAvatar(
+                packageName = rule.packageName,
                 glyph = rule.appName.take(1).ifBlank { "·" }.uppercase(),
                 tone = tone,
                 size = 46.dp,
@@ -157,6 +189,25 @@ fun TrackedAppCard(
                             color = statusColor(StatusTone.Pending),
                         )
                     }
+                    if (rule.kickOutEnabled && !overlayGranted) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            StatusPill(
+                                text = stringResource(R.string.overlay_guard_card_label),
+                                tone = StatusTone.Pending,
+                            )
+                            Text(
+                                text = stringResource(R.string.overlay_guard_card_detail),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Muted,
+                            )
+                            TextButton(onClick = onGrantOverlay) {
+                                Text(
+                                    text = stringResource(R.string.permission_grant),
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
+                            }
+                        }
+                    }
                 }
                 Switch(
                     checked = rule.kickOutEnabled,
@@ -172,17 +223,35 @@ fun TrackedAppCard(
                 )
             }
 
-            EnoughSecondaryButton(
-                text = stringResource(
-                    if (expanded) R.string.card_hide_budget else R.string.card_edit_budget,
-                ),
-                onClick = { expanded = !expanded },
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-            )
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                EnoughSecondaryButton(
+                    text = stringResource(
+                        if (expanded) R.string.card_hide_budget else R.string.card_edit_budget,
+                    ),
+                    onClick = { expanded = !expanded },
+                    modifier = Modifier.weight(1f),
+                )
+                AnimatedVisibility(visible = showSaved, enter = fadeIn(), exit = fadeOut()) {
+                    StatusPill(
+                        text = stringResource(R.string.card_budget_saved),
+                        tone = StatusTone.Active,
+                    )
+                }
+            }
         }
 
         if (expanded) {
-            BudgetPicker(minutes = rule.dailyLimitMinutes, onChange = onLimitChange)
+            BudgetPicker(
+                minutes = rule.dailyLimitMinutes,
+                onChange = { value ->
+                    onLimitChange(value)
+                    savedTick += 1
+                },
+            )
         }
     }
 
@@ -229,6 +298,8 @@ private fun TrackedAppCardPreview() {
                     kickOutEnabled = true,
                 ),
                 nowMillis = 0L,
+                overlayGranted = true,
+                onGrantOverlay = {},
                 onRemove = {},
                 onLimitChange = {},
                 onToggleKickOut = { 0L },

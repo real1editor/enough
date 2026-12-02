@@ -28,8 +28,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.real1editor.enough.R
 import com.real1editor.enough.data.model.LaunchableApp
+import com.real1editor.enough.ui.components.AppIconAvatar
 import com.real1editor.enough.ui.components.EnoughCard
-import com.real1editor.enough.ui.components.GlyphAvatar
 import com.real1editor.enough.ui.components.StatusTone
 import com.real1editor.enough.ui.theme.AccentStrong
 import com.real1editor.enough.ui.theme.Border
@@ -109,7 +109,8 @@ fun AppPickerSheet(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        GlyphAvatar(
+                        AppIconAvatar(
+                            packageName = app.packageName,
                             glyph = app.appName.take(1).ifBlank { "·" }.uppercase(),
                             tone = StatusTone.Accent,
                             size = 40.dp,
