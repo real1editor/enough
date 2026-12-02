@@ -5,9 +5,21 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Toolchain jumps (AGP, Kotlin, Compose, Room, DataStore) need a planned
+    # migration. Keep patch/minor updates flowing, but never auto-open majors.
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # upload-artifact v7 is not compatible with the current workflow shape.
+    # Review major action upgrades deliberately instead of auto-PR churn.
+    ignore:
+      - dependency-name: "actions/upload-artifact"
+        update-types:
+          - version-update:semver-major
