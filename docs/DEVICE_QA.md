@@ -8,6 +8,8 @@ screen visibility, blocker launch at limit, back-key consumption, Exit to Home,
 and blocker re-entry. Still outstanding: launcher-mask screenshots, TalkBack,
 font-scale sweeps, reboot persistence, and other OEM families.
 
+Signed `v1.1.1` was re-verified on the same device after release: `versionCode 10101`, `versionName 1.1.1`, `30 min → 0.5 h`, and `1.5 h → 90 min`.
+
 ## Install
 
 1. Uninstall any debug build first. Debug and release signatures differ, so an
